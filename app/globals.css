@@ -2,48 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+/* Тёмная тема — основная, в палитре rmrp.ru (#0b1d26 + #00c77f). */
+:root,
+.dark {
+  color-scheme: dark;
+
+  --bg: #0b1d26;
+  --surface: #0f2330;
+  --surface-alt: #132a3a;
+  --tint: #0d2a32;
+  --text: #ffffff;
+  --muted: #a0a0a0;
+  --faint: #6d7d84;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.22);
+  --accent: #00c77f;
+  --accent-strong: #00ee98;
+  --accent-hover: #00a066;
+  --accent-soft: rgba(0, 199, 127, 0.13);
+  --ok: #2fdf8e;
+  --ok-soft: rgba(47, 223, 142, 0.13);
+  --warn: #f0a64b;
+  --warn-soft: rgba(240, 166, 75, 0.13);
+  --bad: #ff5f6b;
+  --bad-soft: rgba(255, 95, 107, 0.12);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.35);
+  --glow: 0 0 34px rgba(0, 199, 127, 0.35);
+}
+
+/* Светлая тема — по переключателю. */
+.light {
   color-scheme: light;
 
-  --bg: #f7fafd;
+  --bg: #f2f9f5;
   --surface: #ffffff;
-  --tint: #eaf1fd;
-  --text: #0b1020;
-  --muted: #4e5a72;
-  --faint: #64708a;
-  --line: rgba(11, 16, 32, 0.1);
-  --line-strong: rgba(11, 16, 32, 0.22);
-  --accent: #0a5fe0;
-  --accent-soft: #e8f0ff;
+  --surface-alt: #eaf5ef;
+  --tint: #e2f4ea;
+  --text: #0b1d26;
+  --muted: #4b5c60;
+  --faint: #6d7d84;
+  --line: rgba(11, 29, 38, 0.1);
+  --line-strong: rgba(11, 29, 38, 0.24);
+  --accent: #00a066;
+  --accent-strong: #00c77f;
+  --accent-hover: #008556;
+  --accent-soft: rgba(0, 160, 102, 0.12);
   --ok: #128a4d;
-  --ok-soft: #e3f6ec;
+  --ok-soft: #dff5ea;
   --warn: #b06407;
   --warn-soft: #fdf1e0;
   --bad: #c62f3b;
   --bad-soft: #fdebec;
-  --shadow: 0 1px 2px rgba(11, 16, 32, 0.04), 0 12px 32px rgba(10, 95, 224, 0.07);
-}
-
-.dark {
-  color-scheme: dark;
-
-  --bg: #0a0f1c;
-  --surface: #111a2c;
-  --tint: #0d1728;
-  --text: #e9effc;
-  --muted: #9aa8c2;
-  --faint: #6c7a96;
-  --line: rgba(255, 255, 255, 0.09);
-  --line-strong: rgba(255, 255, 255, 0.2);
-  --accent: #5b96ff;
-  --accent-soft: rgba(91, 150, 255, 0.14);
-  --ok: #3ecf8e;
-  --ok-soft: rgba(62, 207, 142, 0.13);
-  --warn: #f0a64b;
-  --warn-soft: rgba(240, 166, 75, 0.13);
-  --bad: #ff6b74;
-  --bad-soft: rgba(255, 107, 116, 0.12);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow: 0 1px 2px rgba(11, 29, 38, 0.05), 0 14px 34px rgba(0, 160, 102, 0.1);
+  --glow: none;
 }
 
 * {
@@ -62,18 +73,19 @@ body {
   min-height: 100dvh;
   background: var(--bg);
   color: var(--text);
-  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
 }
 
-/* Мягкая голубая подсветка сверху страницы */
+/* Зелёное свечение сверху страницы */
 body::before {
   position: fixed;
   inset: 0 0 auto 0;
   z-index: -1;
-  height: 32rem;
+  height: 34rem;
   content: "";
-  background: linear-gradient(180deg, var(--tint), transparent 70%);
+  background:
+    radial-gradient(60rem 24rem at 50% -8rem, var(--accent-soft), transparent 70%),
+    linear-gradient(180deg, var(--tint), transparent 75%);
   pointer-events: none;
 }
 
@@ -89,6 +101,7 @@ a {
 
 ::selection {
   background: var(--accent-soft);
+  color: var(--text);
 }
 
 :focus-visible {
@@ -100,7 +113,7 @@ a {
 @layer components {
   .card {
     border: 1px solid var(--line);
-    border-radius: 0.875rem;
+    border-radius: 1rem;
     background: var(--surface);
     box-shadow: var(--shadow);
     transition:
@@ -112,15 +125,7 @@ a {
   a.card:hover,
   button.card:hover {
     transform: translateY(-2px);
-    border-color: rgba(10, 95, 224, 0.35);
-    box-shadow:
-      0 1px 2px rgba(11, 16, 32, 0.04),
-      0 18px 40px rgba(10, 95, 224, 0.13);
-  }
-
-  .dark a.card:hover,
-  .dark button.card:hover {
-    border-color: rgba(91, 150, 255, 0.45);
+    border-color: rgba(0, 199, 127, 0.45);
   }
 
   .card-arrow {
@@ -182,20 +187,22 @@ a {
     gap: 0.5rem;
     border-radius: 999px;
     background: var(--accent);
-    padding: 0.7rem 1.35rem;
+    padding: 0.75rem 1.5rem;
     font-size: 0.875rem;
     font-weight: 600;
-    color: #fff;
+    color: #06251a;
     transition:
       background 160ms ease,
-      transform 160ms ease;
+      transform 160ms ease,
+      box-shadow 160ms ease;
     cursor: pointer;
     border: none;
   }
 
   .btn-primary:hover {
-    filter: brightness(0.92);
+    background: var(--accent-strong);
     transform: translateY(-1px);
+    box-shadow: var(--glow);
   }
 
   .btn-ghost {
@@ -205,7 +212,7 @@ a {
     gap: 0.4rem;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
-    padding: 0.7rem 1.35rem;
+    padding: 0.75rem 1.5rem;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--muted);

@@ -1,43 +1,41 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Jost } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const jost = Jost({
   subsets: ["latin", "cyrillic"],
   display: "swap",
   variable: "--font-sans",
 });
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7fafd" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0f1c" },
-  ],
+  themeColor: "#0b1d26",
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://midora-site.vercel.app"),
+  metadataBase: new URL("https://www.midora.uk"),
   title: {
-    default: "RMRP Tracker — отслеживание жалоб",
+    default: "RMRP Tracker — жалобы на твой Static ID под контролем",
     template: "%s — RMRP Tracker",
   },
   description:
-    "Отслеживай жалобы на свой Static ID на форуме RMRP. Уведомления на сайте и в Discord: новые жалобы, вердикты администрации, история.",
-  keywords: ["RMRP", "RMRP Tracker", "жалобы RMRP", "static id", "major rp", "форум rmrp"],
+    "Фан-инструмент для игроков RMRP: следим за разделами жалоб форума forum.rmrp.ru по твоему Static ID и присылаем уведомления в Discord и на сайт — новые жалобы, статусы, вердикты.",
+  keywords: ["RMRP", "RMRP Tracker", "жалобы RMRP", "static id", "gta 5 rp", "форум rmrp", "major rp"],
   openGraph: {
     title: "RMRP Tracker",
-    description: "Узнавай о жалобах на свой Static ID первым — на сайте и в Discord.",
+    description: "Жалобы форума RMRP по твоему Static ID — уведомления в Discord и на сайте.",
     siteName: "RMRP Tracker",
     locale: "ru_RU",
     type: "website",
   },
 };
 
-const themeInit = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}`;
+// Тёмная тема по умолчанию (палитра RMRP), светлая — по выбору пользователя.
+const themeInit = `try{var t=localStorage.getItem("theme");if(t==="light"){document.documentElement.classList.add("light")}}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ru" className={inter.variable} suppressHydrationWarning>
+    <html lang="ru" className={jost.variable} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
         {children}

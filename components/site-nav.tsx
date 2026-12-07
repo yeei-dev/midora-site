@@ -9,10 +9,20 @@ export async function SiteNav() {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-[color:var(--bg)]/85 backdrop-blur-md">
       <nav className="mx-auto flex max-w-page items-center justify-between gap-3 px-4 py-3.5 sm:gap-6 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-baseline gap-2 text-[0.9375rem] font-semibold tracking-tight">
-          RMRP Tracker
-          <span className="hidden text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-faint sm:inline">
-            by Midora
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 text-[0.9375rem] font-semibold tracking-tight">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="https://cdn.discordapp.com/avatars/1579468989728301187/87541c065dfbdeca1caa3cc1c8041caf.png"
+            alt=""
+            width={30}
+            height={30}
+            className="rounded-full ring-1 ring-line"
+          />
+          <span className="flex items-baseline gap-2">
+            RMRP Tracker
+            <span className="hidden text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-faint sm:inline">
+              by Midora
+            </span>
           </span>
         </Link>
         <div className="hidden items-center gap-1 md:flex">

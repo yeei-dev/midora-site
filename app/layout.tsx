@@ -15,6 +15,9 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.midora.uk"),
+  icons: {
+    icon: "https://cdn.discordapp.com/avatars/1579468989728301187/87541c065dfbdeca1caa3cc1c8041caf.png",
+  },
   title: {
     default: "RMRP Tracker — жалобы на твой Static ID под контролем",
     template: "%s — RMRP Tracker",
@@ -31,7 +34,7 @@ export const metadata: Metadata = {
   },
 };
 
-// Тёмная тема по умолчанию (палитра RMRP), светлая — по выбору пользователя.
+// Тёмная тема по умолчанию (палитра проекта), светлая — по выбору пользователя.
 const themeInit = `try{var t=localStorage.getItem("theme");if(t==="light"){document.documentElement.classList.add("light")}}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

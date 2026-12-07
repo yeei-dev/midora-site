@@ -4,6 +4,7 @@ import { ArrowRight, BellRing, Bot, Gamepad2, Radar } from "lucide-react";
 import { PromoBlock } from "@/components/promo-block";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
+import { countUsers } from "@/lib/db/stats";
 
 const STEPS = [
   {
@@ -23,8 +24,9 @@ const STEPS = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
   const botInvite = process.env.NEXT_PUBLIC_BOT_INVITE_URL ?? "";
+  const usersTotal = await countUsers();
 
   return (
     <>
@@ -78,7 +80,7 @@ export default function Home() {
           <div className="relative">
             <div
               aria-hidden
-              className="absolute -inset-6 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(0,199,127,0.22),transparent)] blur-xl"
+              className="absolute -inset-6 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(46,230,168,0.22),transparent)] blur-xl"
             />
             <Image
               src="https://non-rp.com/_next/image?url=%2Frp%2Frmrp%2Fhero.webp&w=1920&q=60"
@@ -88,6 +90,16 @@ export default function Home() {
               priority
               className="relative rounded-2xl border border-line shadow-[var(--shadow)]"
             />
+            {usersTotal !== null ? (
+              <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-line bg-[color:var(--bg)]/85 px-4 py-2 text-[0.8125rem] font-medium backdrop-blur-md shadow-[var(--shadow)]">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+                </span>
+                Количество пользователей:{" "}
+                <span className="font-semibold text-accent">{usersTotal.toLocaleString("ru-RU")}</span>
+              </div>
+            ) : null}
           </div>
         </section>
 

@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
-import { BootSequence } from "@/components/boot-sequence";
-import { profile } from "@/data/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -11,39 +9,37 @@ const inter = Inter({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#f7fafd",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7fafd" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0f1c" },
+  ],
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://midora.uk"),
+  metadataBase: new URL("https://midora-site.vercel.app"),
   title: {
-    default: "Midora",
-    template: "%s — Midora",
+    default: "RMRP Tracker — отслеживание жалоб",
+    template: "%s — RMRP Tracker",
   },
-  description: profile.intro,
-  keywords: ["Midora", "ASIXEZ", "Discord боты", "разработка ботов", "SUZUKI BOT", "midora AI"],
+  description:
+    "Отслеживай жалобы на свой Static ID на форуме RMRP. Уведомления на сайте и в Discord: новые жалобы, вердикты администрации, история.",
+  keywords: ["RMRP", "RMRP Tracker", "жалобы RMRP", "static id", "major rp", "форум rmrp"],
   openGraph: {
-    title: "Midora",
-    description: profile.intro,
-    url: "https://midora.uk",
-    siteName: "Midora",
+    title: "RMRP Tracker",
+    description: "Узнавай о жалобах на свой Static ID первым — на сайте и в Discord.",
+    siteName: "RMRP Tracker",
     locale: "ru_RU",
     type: "website",
-    images: [{ url: "/banner.jpg", width: 1600, height: 900, alt: "ASIXEZ" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Midora",
-    description: profile.intro,
-    images: ["/banner.jpg"],
   },
 };
 
+const themeInit = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ru" className={inter.variable}>
+    <html lang="ru" className={inter.variable} suppressHydrationWarning>
       <body className="font-sans antialiased">
-        <BootSequence />
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
         {children}
       </body>
     </html>

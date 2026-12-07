@@ -1,8 +1,20 @@
-import { Activity, Bot, Gauge, ScrollText, Users } from "lucide-react";
+import { Activity, Bot, Gauge, Headset, ScrollText, ShieldPlus, Users } from "lucide-react";
+import { revalidatePath } from "next/cache";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
-import { requireOwner } from "@/lib/admin";
-import { countComplaints, countTracked, countUsers, getBotStatus, listBotLogs } from "@/lib/db/stats";
+import { isOwnerUser, requireStaff } from "@/lib/admin";
+import {
+  addModerator,
+  countComplaints,
+  countTracked,
+  countUsers,
+  getBotStatus,
+  listBotLogs,
+  listModerators,
+  listSupportRequests,
+  removeModerator,
+  setSupportStatus,
+} from "@/lib/db/stats";
 
 export const dynamic = "force-dynamic";
 
@@ -33,15 +45,50 @@ const LEVEL_STYLE: Record<string, string> = {
 };
 
 export default async function AdminPage() {
-  await requireOwner();
+  const user = await requireStaff();
+  const owner = isOwnerUser(user);
 
-  const [status, logs, users, complaints, tracked] = await Promise.all([
+  const [status, logs, users, complaints, tracked, mods, support] = await Promise.all([
     getBotStatus(),
     listBotLogs(100),
     countUsers(),
     countComplaints(),
     countTracked(),
+    listModerators(),
+    listSupportRequests(100),
   ]);
+
+  async function addMod(formData: FormData) {
+    "use server";
+    const u = await requireStaff();
+    if (!isOwnerUser(u)) return;
+    const id = String(formData.get("discord_id") ?? "").trim();
+    const note = String(formData.get("note") ?? "").trim() || null;
+    if (!/^\d{15,22}$/.test(id)) return;
+    await addModerator(id, note, u.id ?? null);
+    revalidatePath("/admin");
+  }
+
+  async function removeMod(formData: FormData) {
+    "use server";
+    const u = await requireStaff();
+    if (!isOwnerUser(u)) return;
+    const id = String(formData.get("discord_id") ?? "").trim();
+    if (!id) return;
+    await removeModerator(id);
+    revalidatePath("/admin");
+  }
+
+  async function markSupport(formData: FormData) {
+    "use server";
+    await requireStaff();
+    const id = Number(formData.get("id"));
+    const statusValue = String(formData.get("status") ?? "done");
+    if (!Number.isFinite(id)) return;
+    if (statusValue !== "new" && statusValue !== "in_progress" && statusValue !== "done") return;
+    await setSupportStatus(id, statusValue);
+    revalidatePath("/admin");
+  }
 
   const online =
     status?.last_poll_at != null &&
@@ -129,6 +176,109 @@ export default async function AdminPage() {
             )}
           </div>
         </section>
+
+        {/* Обращения в поддержку */}
+        <section className="mt-10">
+          <h2 className="label flex items-center gap-2">
+            <Headset size={13} aria-hidden /> Обращения в поддержку
+          </h2>
+          <div className="card mt-4 divide-y divide-line/50">
+            {support.length === 0 ? (
+              <p className="p-4 text-sm text-faint">Обращений пока нет.</p>
+            ) : (
+              support.map((r) => (
+                <div key={r.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">
+                      {r.subject || "Без темы"}{" "}
+                      <span
+                        className={`chip ml-2 ${
+                          r.status === "new" ? "text-accent" : r.status === "done" ? "text-faint" : "text-warn"
+                        }`}
+                      >
+                        {r.status === "new" ? "новое" : r.status === "done" ? "закрыто" : "в работе"}
+                      </span>
+                    </p>
+                    <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted">{r.message}</p>
+                    <p className="mt-1 text-xs text-faint">
+                      от {r.username ?? "unknown"} (ID {r.user_id}) · {fmtTime(r.created_at)}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    {r.status !== "in_progress" && (
+                      <form action={markSupport}>
+                        <input type="hidden" name="id" value={r.id} />
+                        <input type="hidden" name="status" value="in_progress" />
+                        <button className="btn-ghost text-xs" type="submit">В работу</button>
+                      </form>
+                    )}
+                    {r.status !== "done" && (
+                      <form action={markSupport}>
+                        <input type="hidden" name="id" value={r.id} />
+                        <input type="hidden" name="status" value="done" />
+                        <button className="btn-ghost text-xs" type="submit">Закрыть</button>
+                      </form>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+
+        {/* Модераторы — только владелец */}
+        {owner && (
+          <section className="mt-10 mb-4">
+            <h2 className="label flex items-center gap-2">
+              <ShieldPlus size={13} aria-hidden /> Модераторы
+            </h2>
+            <p className="mt-2 text-xs leading-5 text-faint">
+              Модератор видит админ-панель и обращения, но не может управлять модераторами.
+              Добавляй по Discord ID (ПКМ по пользователю → «Копировать ID» при включённом режиме разработчика).
+            </p>
+            <form action={addMod} className="card mt-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-end">
+              <label className="flex-1">
+                <span className="label">Discord ID</span>
+                <input
+                  name="discord_id"
+                  required
+                  inputMode="numeric"
+                  placeholder="например, 1395045781769031680"
+                  className="mt-1 w-full rounded-xl border border-line bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
+                />
+              </label>
+              <label className="flex-1">
+                <span className="label">Заметка (необязательно)</span>
+                <input
+                  name="note"
+                  placeholder="кто это"
+                  className="mt-1 w-full rounded-xl border border-line bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
+                />
+              </label>
+              <button type="submit" className="btn-primary shrink-0">Добавить</button>
+            </form>
+            <div className="card mt-3 divide-y divide-line/50">
+              {mods.length === 0 ? (
+                <p className="p-4 text-sm text-faint">Модераторов пока нет.</p>
+              ) : (
+                mods.map((m) => (
+                  <div key={m.discord_id} className="flex items-center justify-between gap-3 p-4">
+                    <div>
+                      <p className="font-mono text-sm">{m.discord_id}</p>
+                      <p className="text-xs text-faint">
+                        {m.note ? `${m.note} · ` : ""}добавлен {fmtTime(m.created_at)}
+                      </p>
+                    </div>
+                    <form action={removeMod}>
+                      <input type="hidden" name="discord_id" value={m.discord_id} />
+                      <button type="submit" className="btn-ghost text-xs text-bad">Удалить</button>
+                    </form>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+        )}
       </main>
       <SiteFooter />
     </>

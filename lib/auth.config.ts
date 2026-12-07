@@ -19,8 +19,18 @@ export const authConfig = {
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
   callbacks: {
+    jwt({ token, profile }) {
+      // profile.id — Discord snowflake. Кладём его в токен, чтобы
+      // session.user.id был Discord ID (по нему бот матчит tracked_ids и шлёт DM).
+      if (profile?.id) (token as Record<string, unknown>).discordId = profile.id;
+      return token;
+    },
     session({ session, token }) {
-      if (token.sub) session.user.id = token.sub;
+      const discordId = (token as Record<string, unknown>).discordId as
+        | string
+        | undefined;
+      if (discordId) session.user.id = discordId;
+      else if (token.sub) session.user.id = token.sub;
       return session;
     },
   },

@@ -1,7 +1,7 @@
 /**
  * Тонкий слой доступа к Postgres.
  *
- * Прод: DATABASE_URL / POSTGRES_URL (Neon / Vercel Postgres) через @neondatabase/serverless.
+ * Прод: DATABASE_URL (Neon / Vercel Postgres) через @neondatabase/serverless.
  * Локальная разработка без DATABASE_URL: встроенный PGlite (файл .data/dev-pg).
  * Интерфейс один: query<T>(text, params).
  */
@@ -83,6 +83,24 @@ CREATE TABLE IF NOT EXISTS bot_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS bot_logs_created_idx ON bot_logs(created_at DESC);
+
+CREATE TABLE IF NOT EXISTS moderators (
+  discord_id TEXT PRIMARY KEY,
+  note TEXT,
+  added_by TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS support_requests (
+  id BIGSERIAL PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  username TEXT,
+  subject TEXT,
+  message TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'new',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS support_requests_status_idx ON support_requests(status, created_at DESC);
 `;
 
 type Driver = {

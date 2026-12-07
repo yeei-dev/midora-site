@@ -16,3 +16,7 @@ out/
 toke.md
 token*.md
 *.token
+
+# Локальное
+.env*.local
+.data/

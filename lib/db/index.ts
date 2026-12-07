@@ -1,7 +1,7 @@
 /**
  * Тонкий слой доступа к Postgres.
  *
- * Прод: DATABASE_URL (Neon / Vercel Postgres) через @neondatabase/serverless.
+ * Прод: DATABASE_URL / POSTGRES_URL (Neon / Vercel Postgres) через @neondatabase/serverless.
  * Локальная разработка без DATABASE_URL: встроенный PGlite (файл .data/dev-pg).
  * Интерфейс один: query<T>(text, params).
  */
@@ -92,7 +92,10 @@ type Driver = {
 let ready: Promise<Driver> | null = null;
 
 async function createDriver(): Promise<Driver> {
-  const url = process.env.DATABASE_URL;
+  const url =
+    process.env.DATABASE_URL ??
+    process.env.POSTGRES_URL ??
+    process.env.POSTGRES_URL_NON_POOLING;
   if (url) {
     const { neon } = await import("@neondatabase/serverless");
     const sql = neon(url);

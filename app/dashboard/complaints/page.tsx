@@ -1,7 +1,7 @@
 import { ComplaintCard } from "@/components/complaint-card";
 import { listComplaintsForUser } from "@/lib/db/complaints";
 import { requireUser } from "@/lib/session";
-import { SERVERS } from "@/lib/servers";
+import { serverById, SERVERS } from "@/lib/servers";
 
 export default async function ComplaintsPage({
   searchParams,

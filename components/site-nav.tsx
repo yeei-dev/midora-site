@@ -15,6 +15,27 @@ export async function SiteNav() {
             by Midora
           </span>
         </Link>
+        <div className="hidden items-center gap-1 md:flex">
+          <Link href="/#promo" className="nav-item !py-2 text-[0.8125rem]">
+            Промокод
+          </Link>
+          <Link href="/#how" className="nav-item !py-2 text-[0.8125rem]">
+            Как это работает
+          </Link>
+          <a
+            href="https://forum.rmrp.ru"
+            target="_blank"
+            rel="noreferrer"
+            className="nav-item !py-2 text-[0.8125rem]"
+          >
+            Форум RMRP
+          </a>
+          {session?.user ? (
+            <Link href="/dashboard" className="nav-item !py-2 text-[0.8125rem]">
+              Кабинет
+            </Link>
+          ) : null}
+        </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <ThemeToggle />
           {session?.user ? (

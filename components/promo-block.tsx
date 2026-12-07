@@ -19,7 +19,10 @@ export function PromoBlock() {
   }
 
   return (
-    <section className="rise mt-20 overflow-hidden rounded-2xl border border-[rgba(0,199,127,0.35)] bg-[color:var(--surface)] shadow-[var(--shadow)]">
+    <section
+      id="promo"
+      className="rise mt-20 scroll-mt-24 overflow-hidden rounded-2xl border border-[rgba(0,199,127,0.35)] bg-[color:var(--surface)] shadow-[var(--shadow)]"
+    >
       <div className="flex flex-col gap-6 p-8 sm:p-10">
         <div className="flex items-center gap-2.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">

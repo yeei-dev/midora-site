@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Jost } from "next/font/google";
+import { FloatingPromo } from "@/components/floating-promo";
 import "./globals.css";
 
 const jost = Jost({
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="font-sans antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
         {children}
+        <FloatingPromo />
       </body>
     </html>
   );

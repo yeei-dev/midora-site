@@ -1,8 +1,4 @@
-"use client";
-
-import { Suspense, useState } from "react";
-import { signIn } from "next-auth/react";
-import { useSearchParams } from "next/navigation";
+import { signIn } from "@/lib/auth";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 
@@ -14,46 +10,18 @@ function DiscordIcon({ size = 18 }: { size?: number }) {
   );
 }
 
-function LoginButton() {
-  const search = useSearchParams();
-  const callbackUrl = search.get("callbackUrl") ?? "/dashboard";
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ callbackUrl?: string }>;
+}) {
+  const { callbackUrl = "/dashboard" } = await searchParams;
 
   async function login() {
-    setBusy(true);
-    setError(null);
-    try {
-      // Проверяем, что провайдер Discord настроен на сервере, до редиректа.
-      const res = await fetch("/api/auth/providers");
-      if (!res.ok) throw new Error("config");
-      const providers = await res.json();
-      if (!providers?.discord) throw new Error("config");
-      await signIn("discord", { callbackUrl });
-    } catch {
-      setBusy(false);
-      setError(
-        "Вход временно недоступен — идёт настройка Discord-приложения. Попробуй через пару минут."
-      );
-    }
+    "use server";
+    await signIn("discord", { redirectTo: callbackUrl });
   }
 
-  return (
-    <>
-      <button type="button" onClick={login} disabled={busy} className="btn-primary w-full disabled:opacity-60">
-        <DiscordIcon />
-        {busy ? "Открываем Discord…" : "Продолжить через Discord"}
-      </button>
-      {error ? (
-        <p role="alert" className="mt-3 rounded-xl border border-[rgba(240,166,75,0.4)] bg-[color:var(--warn-soft)] px-4 py-3 text-center text-[0.8125rem] leading-5 text-[color:var(--warn)]">
-          {error}
-        </p>
-      ) : null}
-    </>
-  );
-}
-
-export default function LoginPage() {
   return (
     <>
       <SiteNav />
@@ -64,15 +32,12 @@ export default function LoginPage() {
             Мы получим только твой никнейм и аватар Discord. Никаких паролей и лишних прав.
           </p>
           <div className="mt-7">
-            <Suspense
-              fallback={
-                <button type="button" className="btn-primary w-full" disabled>
-                  Загружаем…
-                </button>
-              }
-            >
-              <LoginButton />
-            </Suspense>
+            <form action={login}>
+              <button type="submit" className="btn-primary w-full">
+                <DiscordIcon />
+                Продолжить через Discord
+              </button>
+            </form>
           </div>
           <p className="mt-5 text-center text-xs leading-5 text-faint">
             Продолжая, ты соглашаешься с тем, что сервис отслеживает публичные темы форума

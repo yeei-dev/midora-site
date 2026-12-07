@@ -1,30 +1,38 @@
-# midora.uk
+# RMRP Tracker — сайт
 
-Личный хаб Midora: Discord-боты, проекты и контакты.
-Одна страница, тёмная минималистичная тема.
+Отслеживание жалоб на Static ID игроков RMRP с форума https://forum.rmrp.ru.
 
-Стек: Next.js 15 (App Router) + React 19 + Tailwind.
-Сборка статическая (`output: "export"` в `next.config.ts`), деплой на Vercel из ветки `main`.
+## Что умеет
 
-## Команды
+- Вход через Discord (NextAuth v5, JWT-сессии).
+- Онбординг: выбор сервера (№1–№7) + привязка Static ID (несколько на аккаунт).
+- Дашборд: жалобы по твоим ID, статусы (новая / на рассмотрении / рассмотрена), текст вердиктов.
+- Лента уведомлений на сайте (DM-уведомления присылает бот midora-rmrp-bot).
+- Тёмная и светлая тема.
 
-```
+## Стек
+
+Next.js 15 (App Router) · Tailwind · Auth.js v5 · Postgres (@neondatabase/serverless; в локальной разработке без `DATABASE_URL` — встроенный PGlite).
+
+## Запуск локально
+
+```bash
 npm install
-npm run dev     # локальная разработка, http://localhost:3000
-npm run build   # статическая сборка в ./out
+cp .env.example .env.local   # AUTH_* можно оставить пустыми для просмотра страниц
+npm run dev                  # http://localhost:7100
 ```
 
-## Структура
+## Деплой (Vercel)
 
-- `app/page.tsx` — вся страница: обложка и секции «Боты», «Проекты», «Связь»
-- `app/layout.tsx` — шрифт, метаданные, Open Graph
-- `app/globals.css` — токены темы и стили строк списка
-- `components/` — навигация, футер, строка-ссылка
-- `data/site.ts` — весь контент: профиль, боты, проекты, ссылки
+Репозиторий подключён к Vercel (`midora-site.vercel.app`). Необходимые переменные окружения — в `.env.example`:
 
-Чтобы поменять текст или добавить бота — правится только `data/site.ts`.
+- `AUTH_DISCORD_ID`, `AUTH_DISCORD_SECRET` — OAuth2 приложения Discord
+- `AUTH_SECRET` — `openssl rand -base64 32`
+- `AUTH_URL` — публичный URL сайта
+- `DATABASE_URL` — Postgres (Neon / Vercel Postgres)
 
-## Секреты
+Схема БД создаётся автоматически при первом обращении (`lib/db/index.ts`).
 
-Токенов и паролей в репозитории нет. Токены Discord-ботов живут
-только в переменных окружения на хостинге бота.
+## Связанные репозитории
+
+- Бот мониторинга форума и DM-уведомлений: **midora-rmrp-bot**

@@ -15,7 +15,35 @@
   --line-strong: rgba(11, 16, 32, 0.22);
   --accent: #0a5fe0;
   --accent-soft: #e8f0ff;
+  --ok: #128a4d;
+  --ok-soft: #e3f6ec;
+  --warn: #b06407;
+  --warn-soft: #fdf1e0;
+  --bad: #c62f3b;
+  --bad-soft: #fdebec;
   --shadow: 0 1px 2px rgba(11, 16, 32, 0.04), 0 12px 32px rgba(10, 95, 224, 0.07);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg: #0a0f1c;
+  --surface: #111a2c;
+  --tint: #0d1728;
+  --text: #e9effc;
+  --muted: #9aa8c2;
+  --faint: #6c7a96;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.2);
+  --accent: #5b96ff;
+  --accent-soft: rgba(91, 150, 255, 0.14);
+  --ok: #3ecf8e;
+  --ok-soft: rgba(62, 207, 142, 0.13);
+  --warn: #f0a64b;
+  --warn-soft: rgba(240, 166, 75, 0.13);
+  --bad: #ff6b74;
+  --bad-soft: rgba(255, 107, 116, 0.12);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -90,6 +118,11 @@ a {
       0 18px 40px rgba(10, 95, 224, 0.13);
   }
 
+  .dark a.card:hover,
+  .dark button.card:hover {
+    border-color: rgba(91, 150, 255, 0.45);
+  }
+
   .card-arrow {
     flex-shrink: 0;
     color: var(--faint);
@@ -115,6 +148,7 @@ a {
   .chip {
     display: inline-flex;
     align-items: center;
+    gap: 0.3rem;
     border-radius: 999px;
     background: var(--accent-soft);
     padding: 0.25rem 0.625rem;
@@ -123,11 +157,28 @@ a {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .chip-ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+
+  .chip-warn {
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+
+  .chip-bad {
+    background: var(--bad-soft);
+    color: var(--bad);
   }
 
   .btn-primary {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     border-radius: 999px;
     background: var(--accent);
@@ -138,16 +189,19 @@ a {
     transition:
       background 160ms ease,
       transform 160ms ease;
+    cursor: pointer;
+    border: none;
   }
 
   .btn-primary:hover {
-    background: #0a52c4;
+    filter: brightness(0.92);
     transform: translateY(-1px);
   }
 
   .btn-ghost {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.4rem;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -159,12 +213,63 @@ a {
       color 160ms ease,
       border-color 160ms ease,
       background 160ms ease;
+    cursor: pointer;
+    background: transparent;
   }
 
   .btn-ghost:hover {
     border-color: var(--accent);
     background: var(--surface);
     color: var(--accent);
+  }
+
+  .input {
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    padding: 0.7rem 1rem;
+    font-size: 0.9375rem;
+    color: var(--text);
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .input::placeholder {
+    color: var(--faint);
+  }
+
+  .input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    border-radius: 0.75rem;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+    transition:
+      background 160ms ease,
+      color 160ms ease;
+  }
+
+  .nav-item:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .nav-item-active,
+  .nav-item-active:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
   }
 }
 
@@ -188,9 +293,7 @@ a {
     scroll-behavior: auto;
   }
 
-  .rise,
-  .boot *,
-  .boot {
+  .rise {
     animation: none !important;
   }
 
@@ -198,142 +301,5 @@ a {
   button.card:hover,
   .btn-primary:hover {
     transform: none;
-  }
-}
-
-/* ---------- Загрузочный экран ---------- */
-
-.boot {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: #04070f;
-  animation: bootOut 3.4s forwards;
-}
-
-/* Экран не должен висеть вечно, если JS не выполнился */
-@keyframes bootOut {
-  0%,
-  88% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-}
-
-/* Развёртка ЭЛТ: тонкая полоса, которая раскрывается в экран */
-.boot-screen {
-  width: min(88vw, 44rem);
-  transform-origin: center;
-  animation: crtOn 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-@keyframes crtOn {
-  0% {
-    opacity: 0;
-    transform: scaleY(0.003);
-    filter: brightness(4);
-  }
-  18% {
-    opacity: 1;
-    transform: scaleY(0.003);
-  }
-  55% {
-    transform: scaleY(0.02);
-    filter: brightness(2.4);
-  }
-  100% {
-    opacity: 1;
-    transform: scaleY(1);
-    filter: brightness(1);
-  }
-}
-
-.boot-line {
-  overflow: hidden;
-  width: 0;
-  white-space: nowrap;
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
-  color: #5fb3ff;
-  animation: type 420ms steps(var(--n)) var(--d) both;
-}
-
-@keyframes type {
-  to {
-    /* 1ch не учитывает letter-spacing — иначе последний символ срезается */
-    width: calc(var(--n) * (1ch + 0.04em));
-  }
-}
-
-.boot-reveal {
-  animation: revealIn 620ms cubic-bezier(0.22, 1, 0.36, 1) 1.75s both;
-}
-
-@keyframes revealIn {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.boot-granted {
-  color: #fff;
-  text-shadow: 0 0 18px rgba(95, 179, 255, 0.75);
-  animation: flicker 1.5s steps(1) 2.05s infinite;
-}
-
-@keyframes flicker {
-  0%,
-  92%,
-  100% {
-    opacity: 1;
-  }
-  94% {
-    opacity: 0.55;
-  }
-  96% {
-    opacity: 1;
-  }
-}
-
-/* Строки развёртки поверх всего экрана */
-.boot-scan {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.045) 0 1px,
-    transparent 1px 3px
-  );
-}
-
-.boot-sweep {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 40%;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgba(95, 179, 255, 0.07), transparent);
-  animation: sweep 2.6s linear infinite;
-}
-
-@keyframes sweep {
-  from {
-    transform: translateY(-100%);
-  }
-  to {
-    transform: translateY(340%);
   }
 }

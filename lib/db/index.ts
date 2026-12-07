@@ -64,6 +64,25 @@ CREATE TABLE IF NOT EXISTS notifications (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS notifications_user_idx ON notifications(user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS bot_status (
+  id INTEGER PRIMARY KEY,
+  last_poll_at TIMESTAMPTZ,
+  last_ok BOOLEAN,
+  latency_ms INTEGER,
+  complaints_total INTEGER,
+  notifications_sent INTEGER,
+  dm_sent INTEGER,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS bot_logs (
+  id BIGSERIAL PRIMARY KEY,
+  level TEXT NOT NULL DEFAULT 'info',
+  message TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS bot_logs_created_idx ON bot_logs(created_at DESC);
 `;
 
 type Driver = {
@@ -91,7 +110,14 @@ async function createDriver(): Promise<Driver> {
 async function ensureDriver(): Promise<Driver> {
   if (!ready) {
     ready = createDriver().then(async (driver) => {
-      await driver.query(SCHEMA_SQL);
+      // Neon (serverless HTTP) не принимает несколько команд за один запрос —
+      // выполняем схему по одному выражению.
+      const statements = SCHEMA_SQL.split(/;\s*(?:\n|$)/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      for (const stmt of statements) {
+        await driver.query(stmt);
+      }
       return driver;
     });
   }

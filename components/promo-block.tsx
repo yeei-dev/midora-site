@@ -52,8 +52,12 @@ export function PromoBlock() {
         </p>
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Ссылка на регистрацию — заглушка, будет добавлена позже. */}
-          <a href="#" className="btn-primary">
+          <a
+            href="https://rmrp.ru/?utm_source=influence&utm_medium=promocode&utm_campaign=midora"
+            target="_blank"
+            rel="noreferrer"
+            className="btn-primary"
+          >
             Зарегистрироваться с промокодом
           </a>
           <span className="text-xs text-faint">Регистрация бесплатная, бонус начисляется после ввода кода</span>

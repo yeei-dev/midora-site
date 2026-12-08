@@ -4,9 +4,17 @@ import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
-import { ChevronDown, LayoutDashboard, LogOut } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, Shield } from "lucide-react";
 
-export function UserMenu({ name, image }: { name?: string | null; image?: string | null }) {
+export function UserMenu({
+  name,
+  image,
+  showAdmin = false,
+}: {
+  name?: string | null;
+  image?: string | null;
+  showAdmin?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -47,6 +55,15 @@ export function UserMenu({ name, image }: { name?: string | null; image?: string
           >
             <LayoutDashboard size={16} aria-hidden /> Дашборд
           </Link>
+          {showAdmin ? (
+            <Link
+              href="/admin"
+              onClick={() => setOpen(false)}
+              className="nav-item w-full text-accent"
+            >
+              <Shield size={16} aria-hidden /> Админ-панель
+            </Link>
+          ) : null}
           <button
             type="button"
             onClick={() => signOut({ callbackUrl: "/" })}

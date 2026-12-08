@@ -75,15 +75,23 @@ export type ModeratorRow = {
 };
 
 export async function isModerator(discordId: string): Promise<boolean> {
-  const rows = await query<{ discord_id: string }>(
-    `SELECT discord_id FROM moderators WHERE discord_id = $1`,
-    [discordId],
-  );
-  return rows.length > 0;
+  try {
+    const rows = await query<{ discord_id: string }>(
+      `SELECT discord_id FROM moderators WHERE discord_id = $1`,
+      [discordId],
+    );
+    return rows.length > 0;
+  } catch {
+    return false;
+  }
 }
 
 export async function listModerators(): Promise<ModeratorRow[]> {
-  return query<ModeratorRow>(`SELECT * FROM moderators ORDER BY created_at ASC`);
+  try {
+    return await query<ModeratorRow>(`SELECT * FROM moderators ORDER BY created_at ASC`);
+  } catch {
+    return [];
+  }
 }
 
 export async function addModerator(discordId: string, note: string | null, addedBy: string | null): Promise<void> {
@@ -109,10 +117,14 @@ export type SupportRequestRow = {
 };
 
 export async function listSupportRequests(limit = 100): Promise<SupportRequestRow[]> {
-  return query<SupportRequestRow>(
-    `SELECT * FROM support_requests ORDER BY created_at DESC LIMIT $1`,
-    [limit],
-  );
+  try {
+    return await query<SupportRequestRow>(
+      `SELECT * FROM support_requests ORDER BY created_at DESC LIMIT $1`,
+      [limit],
+    );
+  } catch {
+    return [];
+  }
 }
 
 export async function setSupportStatus(id: number, status: "new" | "in_progress" | "done"): Promise<void> {
